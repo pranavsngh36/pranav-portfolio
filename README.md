@@ -1,72 +1,75 @@
-# Pranav Singh — Developer Portfolio
+# Pranav Singh — Developer Portfolio v3
 
-Version 2.0.0 · Next.js App Router, strict TypeScript, Tailwind CSS 4, Geist typography and static export.
-The approved Phase 1 dark/violet Bento-inspired design is retained. This project includes seven case studies, project filtering, a persistent theme toggle, mobile navigation, career/education/skills, direct email links and a privacy-edited PDF résumé.
+Phase 3: Next.js 16.5.3, strict TypeScript, Tailwind CSS 4, Geist, and the approved dark/violet design. Seven case studies, GitHub public activity, recruiter overview, interview requests, contact delivery, keyboard command palette, and responsive layouts.
 
-## Prerequisites
-
-- Node.js 22 LTS (or a compatible newer version) and npm.
-- Git for version control.
-- No API keys, paid services, database or backend required.
-
-## Run locally
-
-Extract the ZIP, open a terminal in this directory, and run:
+## Run locally (Node 22+)
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. To test the production export instead:
+Open http://localhost:3000. No secrets are needed to browse, use the command palette, draft an email, or request an interview by email.
 
 ```bash
-npm run check       # typecheck, unit tests, production build, export verification
-npm start          # serve the generated out/ directory locally
+npm run check    # strict TS, unit tests, production build, production HTTP smoke test
+npm start        # serve the production Next.js build
 ```
 
-Open the URL printed by the server (normally http://localhost:3000).
-Stop either server with Ctrl+C. The app is a static export, not a server-rendered production API.
-Use the site from the root of its host; a GitHub Pages project subpath needs a separate basePath/asset configuration.
+**Architecture change:** Phase 3 uses a Next.js Node runtime for its API routes. The old static export and `out/` hosting instructions no longer apply. Do not use GitHub Pages for this build. For a future approved deployment select a Next.js-compatible server host (e.g. Vercel or a Node host); configure build `npm run build`, startup `npm start` if needed, and Node 22+. Deployment is not part of this delivery.
 
-## Project structure
+## Optional integrations
 
-- `app/`: App Router, layout/metadata, home, not-found, static project detail route and original visual design.
-- `components/`: React components for navigation, theme, sections and project gallery/illustrations.
-- `lib/projects.ts`: typed project data and filter/lookup functions.
-- `lib/profile.ts`: contact and profile URLs.
-- `public/assets/`: privacy-edited résumé, images and bundled fallback font assets.
-- `tests/`: Node test suite covering project routes, filters, evidence and link policy.
-- `scripts/verify-export.mjs`: validates production HTML routes, local asset links and résumé.
-- `.github/workflows/ci.yml`: read-only GitHub Actions checks; no automatic deployment.
-- `docs/VERIFICATION.md`: verification scope and pre-launch checklist.
+Copy `.env.example` to `.env.local`. Keep the real file out of Git (gitignore already excludes it); never use NEXT_PUBLIC_ for secrets. Restart Next after editing.
 
-## GitHub (you control the upload)
+### GitHub
+The server fetches the owner's public profile, recent original repositories and public event feed from GitHub REST. No API key is needed for public requests; an optional server-only, least-privilege token can raise request limits. The service caches a successful response for 15 minutes, deduplicates concurrent requests, backs off on errors and displays a marked stale snapshot or an unavailable state rather than inventing counts. Only public fields are exposed. The feed is limited and is **not** an annual contribution graph or total. Public GitHub requests did not succeed in the delivery environment; adapter and failure paths were tested with synthetic fixtures.
 
-1. Go to https://github.com/new while logged into your own GitHub account.
-2. Create an **empty private** repository named `pranav-portfolio`. Do not initialise it with a README, .gitignore or licence because the project already contains a README and .gitignore; decide on a licence separately. Private initially avoids exposing your professional contact information before review.
-3. From this extracted project directory (the directory containing package.json):
+### Email delivery (Resend)
+1. Sign in to Resend and configure a sender identity/domain that you control; use a verified sender and permitted recipient.
+2. Create a sending API key. Set `RESEND_API_KEY`, `CONTACT_FROM` (e.g. `Portfolio <hello@yourdomain.example>`), `CONTACT_TO` (your chosen inbox).
+3. Set `SITE_ORIGIN=http://localhost:3000` locally, and the exact HTTPS origin of your future site in production. Do not add a path.
+4. Restart development and send yourself a clearly labelled test enquiry from your own browser. Verify the received mail and reply-to. The app displays delivery-provider acceptance, not inbox receipt.
+5. Without a configured provider, the form prepares a mailto draft; no delivery is claimed. The visitor must send the draft in their mail client.
+
+The handler validates type, origin, content type, length, honeypot, email, and message; limits requests; uses fixed configured recipient and sender; sends plain text with visitor as reply-to; and sanitizes failures. No visitor data is stored by this app. Process-local rate limits reset on restarts and do not coordinate across deployments: before a public launch add shared gateway/distributed rate limiting, bot protection and a privacy notice describing third-party processing. Set an appropriate upstream body/read timeout. No live email was sent during development.
+
+### Interview booking
+Set `BOOKING_URL` to the HTTPS URL of a real scheduling page you own (e.g. Calendly or Google Calendar appointment scheduling). The page then shows a link to its actual availability and booking flow. No availability or confirmed slot is invented. Without this URL, the on-site form collects a preferred future time and the visitor's time zone; it sends an interview **request** through the same configured mail delivery or email draft fallback. It does not reserve a calendar event. Confirm a request yourself.
+
+### Command palette and recruiter mode
+Use Ctrl/Cmd+K or the command button to search pages, case studies and actions. Escape closes the dialog. Recruiter overview is at /recruiter/; interview scheduling is at /book/. Project pages display live repository metadata if the repository is in the recent public list; lack of metadata is explicitly reported.
+
+## Upgrade your existing GitHub repository
+
+The archive contains the complete Phase 3 source, not a new Git history. **Do not git init inside the new folder.** Extract it beside your existing repository and use a branch. On macOS, from the directory containing your existing repo and the extracted `pranav-portfolio-v3` folder:
 
 ```bash
-git init
-git branch -M main
+cd pranav-portfolio-v2
+git status
+git pull --ff-only origin main
+git switch -c phase-3-integrations
+rsync -av --exclude='.git' --exclude='node_modules' --exclude='.next' --exclude='out' --exclude='.env*' ../pranav-portfolio-v3/ ./
+cp ../pranav-portfolio-v3/.env.example .env.example
+# This obsolete Phase 2 script is intentionally removed in Phase 3:
+git rm --ignore-unmatch scripts/verify-export.mjs
+npm ci
+npm run check
 git add .
 git status --short
-git commit -m "feat: build Phase 2 developer portfolio"
-git remote add origin https://github.com/pranavsngh36/pranav-portfolio.git
-git push -u origin main
+git diff --cached --stat
+git commit -m "feat: add portfolio integrations and recruiter experience"
+git push -u origin phase-3-integrations
 ```
 
-Replace the remote URL if you choose another repository name or account. Authenticate using GitHub's supported browser/credential-manager or SSH flow; never paste a password or token into project files or chat. If `git remote add origin` says it already exists, check `git remote -v` first and update only if appropriate. If Git requests an author identity, configure your own name and preferred public/noreply email.
+If you have existing uncommitted changes, commit or stash them first; inspect changes carefully before copying. Adjust folder paths to your machine. The copy preserves existing Git history and local secrets; never use rsync --delete. Create a pull request into main and check GitHub Actions > Portfolio CI. Merge only after review. No automatic hosting is configured.
 
-4. In GitHub, open the repository → Actions → Portfolio CI. Check the latest run. Alternatively, manually run the workflow using "Run workflow" after Actions is enabled.
-5. Review all files (especially `public/assets/Pranav-Singh-Resume.pdf`). GitHub upload is separate from publishing a website; this workflow does not deploy.
-6. When you explicitly decide to launch, confirm public content and remove the draft `robots` restriction in `app/layout.tsx`. Then configure your chosen static host with build command `npm run build`, output directory `out` and Node 22. Keep the site at the host root for this configuration.
+If you do not have a Git repository yet, create an empty private repo at https://github.com/new, then git init, git branch -M main, git add ., commit, add the remote from GitHub, and git push -u origin main.
 
-## Edit your content
-
-Update project copy in `lib/projects.ts`; each route is generated from its slug. Homepage career/education/skills/contact content is kept in separate components. Contact currently uses mailto (opens the visitor's email app), not a server-backed form. If you replace the résumé, ensure personal phone/contact information is intentionally approved for public posting.
-
-## Before public launch
-
-Confirm exact Cision end date and degree wording; validate project hyperlinks and résumé claims; replace concept illustrations with genuine screenshots when available. No public hosting or GitHub pushes were performed for this delivery.
+## Content and pre-launch checks
+- Update `lib/projects.ts`, `lib/profile.ts`, and the experience/education components.
+- The seven existing case studies and original résumé are preserved. Illustrations are explicitly conceptual, not real project screenshots; add verified screenshots if you supply them.
+- Confirm the provisional Cision end month, claim figures, repo/demo URLs and degree wording before publishing. The PDF has the phone number removed; professional email remains.
+- The draft metadata still has noindex/nofollow. Remove only after approving public launch.
+- Existing profile and contact links are preserved. Review privacy before sharing the repository publicly.
+- No source pushes or website publication were performed.
