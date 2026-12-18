@@ -1,0 +1,5 @@
+export function Education(){
+return (
+<section id="education" className="section"><div className="section-head"><div><p className="eyebrow">EDUCATION</p><h2>Always learning.</h2></div></div><div className="education-grid"><article className="edu"><div className="edu-top"><span className="education-icon">CU</span><span>Sep 2025 · UK</span></div><h3>Cardiff University</h3><p>MSc, Data Science and Machine Learning</p><strong>Distinction</strong><ul><li>Top 2 percentile in selected machine learning, distributed and cloud computing, and computational data science modules.</li><li>Graph community detection research associated with British Telecom.</li></ul></article><article className="edu"><div className="edu-top"><span className="education-icon">AU</span><span>Aug 2017 · India</span></div><h3>Dr. A.P.J. Abdul Kalam Technical University</h3><p>B.Tech, Mechanical Engineering</p><strong>First Class Honours</strong><ul><li>University coding competition winner, 2017.</li><li>Best Teaching Assistant award in final year.</li></ul></article></div></section>
+);
+}
