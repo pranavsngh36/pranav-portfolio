@@ -2,6 +2,7 @@ import type {Metadata} from "next";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {getProject,projects} from "@/lib/projects";
+import {RepositorySignal} from "@/components/RepositorySignal";
 import {ProjectArt} from "@/components/ProjectArt";
 type Props={params:Promise<{slug:string}>};
 export const dynamicParams=false;
@@ -20,6 +21,7 @@ export default async function CaseStudy({params}:Props){
       <p className="case-lede">{p.summary}</p><p className="case-status">{p.status}</p>
       <div className="chips">{p.tech.map(t=><span key={t}>{t}</span>)}</div>
       <div className="actions">{p.repo&&<a className="button primary" href={p.repo} target="_blank" rel="noopener noreferrer">View source</a>}{p.demo&&<a className="button primary" href={p.demo} target="_blank" rel="noopener noreferrer">Open original demo</a>}<Link className="button secondary" href="/#projects">All projects</Link></div>
+    {p.repo&&<RepositorySignal url={p.repo}/>}
     </header>
     {p.art&&<div className="case-art"><ProjectArt art={p.art}/></div>}
     <div className="case-grid grid grid-cols-1 gap-4 md:grid-cols-2">
