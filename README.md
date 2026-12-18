@@ -1,6 +1,6 @@
-# Pranav Singh — Developer Portfolio v3
+# Pranav Singh — Developer Portfolio v4
 
-Phase 3: Next.js 16.5.3, strict TypeScript, Tailwind CSS 4, Geist, and the approved dark/violet design. Seven case studies, GitHub public activity, recruiter overview, interview requests, contact delivery, keyboard command palette, and responsive layouts.
+Phase 4: Next.js 16.5.3, strict TypeScript, Tailwind CSS 4, Geist, and the approved dark/violet design. Seven case studies, GitHub public activity, recruiter overview, interview requests, contact delivery, keyboard command palette, and responsive layouts, plus the engineering blog, interactive project lab, contact card, GitHub event chart, opt-in analytics and configurable SEO.
 
 ## Run locally (Node 22+)
 
@@ -42,24 +42,23 @@ Use Ctrl/Cmd+K or the command button to search pages, case studies and actions. 
 
 ## Upgrade your existing GitHub repository
 
-The archive contains the complete Phase 3 source, not a new Git history. **Do not git init inside the new folder.** Extract it beside your existing repository and use a branch. On macOS, from the directory containing your existing repo and the extracted `pranav-portfolio-v3` folder:
+The archive contains the complete Phase 4 source, not a new Git history. **Do not git init inside the new folder.** Extract it beside your existing repository and use a branch. On macOS, from the directory containing your existing repo and the extracted `pranav-portfolio-v4` folder:
 
 ```bash
-cd pranav-portfolio-v2
+cd pranav-portfolio-v3
 git status
 git pull --ff-only origin main
-git switch -c phase-3-integrations
-rsync -av --exclude='.git' --exclude='node_modules' --exclude='.next' --exclude='out' --exclude='.env*' ../pranav-portfolio-v3/ ./
-cp ../pranav-portfolio-v3/.env.example .env.example
-# This obsolete Phase 2 script is intentionally removed in Phase 3:
-git rm --ignore-unmatch scripts/verify-export.mjs
+git switch -c phase-4-portfolio
+rsync -av --exclude='.git' --exclude='node_modules' --exclude='.next' --exclude='out' --exclude='.env*' ../pranav-portfolio-v4/ ./
+cp ../pranav-portfolio-v4/.env.example .env.example
 npm ci
 npm run check
 git add .
 git status --short
 git diff --cached --stat
-git commit -m "feat: add portfolio integrations and recruiter experience"
-git push -u origin phase-3-integrations
+git commit -m "feat: add portfolio blog, demos, activity and contact card"
+ # Optional, only when you personally decide to upload:
+# git push -u origin phase-4-portfolio
 ```
 
 If you have existing uncommitted changes, commit or stash them first; inspect changes carefully before copying. Adjust folder paths to your machine. The copy preserves existing Git history and local secrets; never use rsync --delete. Create a pull request into main and check GitHub Actions > Portfolio CI. Merge only after review. No automatic hosting is configured.
@@ -70,6 +69,19 @@ If you do not have a Git repository yet, create an empty private repo at https:/
 - Update `lib/projects.ts`, `lib/profile.ts`, and the experience/education components.
 - The seven existing case studies and original résumé are preserved. Illustrations are explicitly conceptual, not real project screenshots; add verified screenshots if you supply them.
 - Confirm the provisional Cision end month, claim figures, repo/demo URLs and degree wording before publishing. The PDF has the phone number removed; professional email remains.
-- The draft metadata still has noindex/nofollow. Remove only after approving public launch.
+- The draft metadata still has noindex/nofollow. Set PORTFOLIO_URL and ENABLE_INDEXING only after approving public launch. Draft blog articles remain noindex; review and revise their draft status before publication.
 - Existing profile and contact links are preserved. Review privacy before sharing the repository publicly.
 - No source pushes or website publication were performed.
+
+## Phase 4 features and configuration
+
+- **Blog:** /blog/ contains three original draft articles, with search, categories, reading views and case-study links. Edit `lib/articles.ts`; review the text before attributing it to yourself. Draft articles are excluded from the sitemap and have noindex metadata, even with indexing enabled.
+- **Demos:** /lab/ includes a lexical retrieval sandbox, deterministic repository finding ranking and a connected-components graph. These are illustrative algorithms using synthetic inputs, not embedded production project backends or live scans.
+- **GitHub chart:** charts up to 30 public event entries over the 30 UTC days preceding the last successful snapshot. Only recognized, public, deduplicated events are counted. It does not represent complete contribution history or private activity. Unavailable and stale states retain the Phase 3 behavior.
+- **Digital business card:** /card/ offers a standards-style vCard and a locally generated QR PNG containing the same contact payload. No external QR API or phone number. The professional email and GitHub URL are encoded.
+- **Analytics:** disabled by default. Set `ANALYTICS_ENABLED=true` and `ANALYTICS_ADMIN_TOKEN` to a strong random secret (at least 24 chars; macOS: `openssl rand -hex 32`). Set SITE_ORIGIN to the exact origin. Visitors must opt in and may withdraw consent in the footer. /insights/ accepts the administrator token in memory; it is not embedded in the client bundle. Analytics record only an approved path and UTC day as aggregate counts; no unique visitors, IDs, IPs, cookies, referrers or query strings are stored by the analytics feature. The opt-in preference is browser-local. Counts are process-local with a rolling 30-day window and reset at restart; multiple instances do not share data. For durable production analytics, use a privacy-reviewed shared aggregate store and upstream abuse controls; hosting/access logs are separate.
+- **SEO:** set `PORTFOLIO_URL=https://your-real-domain.example` and `ENABLE_INDEXING=true` at build time only once the owner authorizes public launch. Until then robots disallow all and pages noindex. Social metadata, canonical page URLs, a locally generated share image, Person structured data, and a sitemap are included. Google indexing is not guaranteed. Neither robots nor noindex provides access control.
+- **Motion and performance:** CSS-only short entrance and hover transitions honor reduced motion. Interactive demos are route-scoped, QR is generated server-side, and the social image is optimized. No numeric Lighthouse or Core Web Vitals claim is made without a measured audit.
+- **Accessibility:** preserve the skip link and keyboard command palette, add focus outlines, labelled controls, live feedback and text equivalents for the activity chart and graph. Review with real assistive technology before launch.
+
+Before uploading: check .env.local is ignored, run npm run check, verify the QR with a phone, review the drafts, and confirm the intended domain. No repository push or publishing was performed by the assistant.

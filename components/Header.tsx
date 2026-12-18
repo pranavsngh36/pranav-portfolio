@@ -27,7 +27,7 @@ export function Header(){
   return <header className="header"><nav className="nav shell" aria-label="Main navigation">
     <Link className="brand" href="/#top" aria-label="Pranav Singh home" onClick={()=>setOpen(false)}><span className="logo">P<span>S</span><i>.</i></span><span className="brand-name">{profile.name}</span></Link>
     <button className="menu-toggle icon-button" type="button" aria-expanded={open} aria-controls="navigation" aria-label={open?"Close menu":"Open menu"} onClick={()=>setOpen(v=>!v)}>☰</button>
-    <div className={open?"nav-links open":"nav-links"} id="navigation">{sections.map(([label,id])=><Link key={id} href={"/#"+id} onClick={()=>setOpen(false)}>{label}</Link>)}<Link href="/recruiter/" onClick={()=>setOpen(false)}>Recruiter</Link></div>
+    <div className={open?"nav-links open":"nav-links"} id="navigation">{sections.map(([label,id])=><Link key={id} href={"/#"+id} onClick={()=>setOpen(false)}>{label}</Link>)}<Link href="/blog/" onClick={()=>setOpen(false)}>Blog</Link><Link href="/lab/" onClick={()=>setOpen(false)}>Lab</Link><Link href="/recruiter/" onClick={()=>setOpen(false)}>Recruiter</Link></div>
     <div className="nav-actions"><CommandPalette/><button className="icon-button theme" type="button" aria-label={theme==="dark"?"Switch to light theme":"Switch to dark theme"} onClick={toggleTheme} title="Change theme">{theme==="dark"?"☼":"☾"}</button><a className="button compact" href={profile.resume} download>Résumé <span aria-hidden="true">↓</span></a></div>
   </nav></header>;
 }

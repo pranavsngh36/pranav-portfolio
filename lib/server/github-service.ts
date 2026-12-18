@@ -10,8 +10,11 @@ export function normalizeGithub(profile:unknown,repositories:unknown,events:unkn
  const p=obj(profile);
  if(str(p.login).toLowerCase()!==githubUser||!Array.isArray(repositories)||!Array.isArray(events))throw Error("Unexpected GitHub response");
  const repos:Repo[]=repositories.map(obj).filter(r=>r.private===false&&r.fork===false&&obj(r.owner).login===githubUser&&safeRepo(str(r.name))&&validDate(r.updated_at)).map(r=>({name:str(r.name),description:str(r.description,240)||null,url:"https://github.com/"+githubUser+"/"+encodeURIComponent(str(r.name)),language:str(r.language,60)||null,stars:number(r.stargazers_count),updatedAt:str(r.updated_at)})).slice(0,6);
- const activity:Activity[]=events.map(obj).filter(e=>e.public===true&&Object.hasOwn(eventTypes,str(e.type))&&validDate(e.created_at)&&str(obj(e.repo).name).split("/").length===2&&str(obj(e.repo).name).split("/").every(safeRepo)&&str(e.id)).map(e=>({id:str(e.id),type:eventTypes[str(e.type)],repo:str(obj(e.repo).name),date:str(e.created_at)})).slice(0,6);
- return {profile:{login:githubUser,publicRepos:number(p.public_repos),followers:number(p.followers),url:"https://github.com/"+githubUser},repos,activity,fetchedAt:new Date(now).toISOString()};
+ const eventsNormalized:Activity[]=events.map(obj).filter(e=>e.public===true&&Object.hasOwn(eventTypes,str(e.type))&&validDate(e.created_at)&&str(obj(e.repo).name).split("/").length===2&&str(obj(e.repo).name).split("/").every(safeRepo)&&str(e.id)).map(e=>({id:str(e.id),type:eventTypes[str(e.type)],repo:str(obj(e.repo).name),date:str(e.created_at)}));
+ const unique=[...new Map(eventsNormalized.map(e=>[e.id,e])).values()];
+ const activity=unique.slice(0,6);
+ const activityDays=Array.from({length:30},(_,i)=>{const date=new Date(now-(29-i)*86400000).toISOString().slice(0,10);return {date,count:unique.filter(e=>new Date(e.date).toISOString().slice(0,10)===date&&Date.parse(e.date)<=now).length};});
+ return {profile:{login:githubUser,publicRepos:number(p.public_repos),followers:number(p.followers),url:"https://github.com/"+githubUser},repos,activity,activityDays,fetchedAt:new Date(now).toISOString()};
 }
 export function createGithubService(fetcher:typeof fetch=fetch,now=Date.now,ttl=15*60*1000){
  let cache:GithubSnapshot|undefined,loaded=0,pending:Promise<GithubResponse>|undefined,failedUntil=0;
