@@ -1,8 +1,8 @@
-import type {Metadata} from "next";
+import {pageMetadata} from "@/lib/seo";
 import Link from "next/link";
 import {ContactForm} from "@/components/ContactForm";
 import {safeBookingUrl} from "@/lib/booking";
-export const metadata:Metadata={title:"Interview booking",description:"Request an interview with Pranav Singh."};
+export const metadata=pageMetadata("Interview booking","Request an interview with Pranav Singh.","/book/");
 export const dynamic="force-dynamic";
 export default function Booking(){
  const url=safeBookingUrl(process.env.BOOKING_URL);

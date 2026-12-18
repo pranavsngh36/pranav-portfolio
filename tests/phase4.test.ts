@@ -1,0 +1,27 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {articles,filterArticles,getArticle} from "../lib/articles.ts";
+import {retrieve,rankSignals,communities} from "../lib/demos.ts";
+import {normalizeGithub} from "../lib/server/github-service.ts";
+import {authorized,createAnalytics} from "../lib/analytics.ts";
+import {vCard,escapeVCard} from "../lib/card.ts";
+import {canonicalOrigin} from "../lib/seo.ts";
+import {searchCommands} from "../lib/commands.ts";
+test("blog routes and search are consistent",()=>{assert.equal(new Set(articles.map(a=>a.slug)).size,3);assert.ok(articles.every(a=>getArticle(a.slug)===a&&a.sections.length>=3));assert.ok(filterArticles("citations","All").length);assert.equal(filterArticles("nonexistent","All").length,0);});
+test("retrieval matches sample passages and abstains on unrelated questions",()=>{assert.equal(retrieve("How does retrieval rank chunks?")[0].doc.page,2);assert.deepEqual(retrieve("What is the weather in London?"),[]);assert.deepEqual(retrieve("the and"),[]);});
+test("repository planner prioritizes selected signals only",()=>{assert.deepEqual(rankSignals(["pr","test","ci","test","unknown"]).map(r=>r.id),["test","ci","pr"]);assert.deepEqual(rankSignals([]),[]);});
+test("graph lab handles bridge, isolated nodes, invalid edges",()=>{assert.deepEqual(communities(4,[[0,1],[2,3]]),[[0,1],[2,3]]);assert.deepEqual(communities(4,[[0,1],[2,3],[1,2]]),[[0,1,2,3]]);assert.throws(()=>communities(2,[[0,2]]));});
+test("GitHub sample uses real event identities, excludes duplicates and older/private events",()=>{const now=Date.parse("2026-12-19T12:00:00Z");const ev={id:"1",public:true,type:"PushEvent",repo:{name:"pranavsngh36/project"},created_at:"2026-12-19T00:00:00Z"};const data=normalizeGithub({login:"pranavsngh36"},[],[ev,ev,{...ev,id:"2",public:false},{...ev,id:"3",created_at:"2026-11-01T00:00:00Z"},{...ev,id:"4",created_at:"2026-12-18T00:00:00Z"},{...ev,id:"5",created_at:"2026-12-19T23:00:00Z"}],now);assert.equal(data.activityDays.length,30);assert.equal(data.activityDays.at(-1)?.count,1);assert.equal(data.activityDays.at(-2)?.count,1);assert.equal(data.activityDays.reduce((n,d)=>n+d.count,0),2);});
+test("analytics allowlists routes and expires daily aggregates",()=>{let now=Date.parse("2026-12-19T12:00:00Z");const a=createAnalytics(()=>now);for(const path of ["/?id=secret","/insights/","/api/card/qr/",null,{}])assert.equal(a.record(path),"invalid");assert.equal(a.record("/"),"ok");assert.equal(a.record("/card/"),"ok");assert.equal(a.snapshot().total,2);now+=30*86400000;assert.equal(a.snapshot().total,0);});
+test("analytics limits process-local ingestion and protects reads",()=>{let now=0;const a=createAnalytics(()=>now);for(let i=0;i<120;i++)assert.equal(a.record("/"),"ok");assert.equal(a.record("/"),"limited");now=60000;assert.equal(a.record("/"),"ok");const token="a".repeat(32);assert.equal(authorized("Bearer "+token,token),true);assert.equal(authorized("Bearer "+token+"x",token),false);assert.equal(authorized("Bearer short","short"),false);});
+test("vCard contains only intentional contact fields and RFC-style escaping",()=>{const card=vCard();assert.ok(card.startsWith("BEGIN:VCARD\r\nVERSION:3.0\r\n"));assert.match(card,/FN:Pranav Singh/);assert.match(card,/EMAIL;TYPE=INTERNET:pranavsngh36@gmail.com/);assert.ok(!card.includes("TEL:"));assert.ok(card.endsWith("END:VCARD\r\n"));assert.equal(escapeVCard("a,b;c\nd"),"a\\,b\\;c\\nd");});
+test("canonical SEO requires a valid HTTPS origin",()=>{assert.equal(canonicalOrigin("https://pranav.example/"),"https://pranav.example");for(const x of ["http://x.example","https://example.com/path","https://user:pass@example.com","https://example.com/?x=1",""])assert.equal(canonicalOrigin(x),undefined);});
+test("new routes are discoverable through command palette",()=>{assert.ok(searchCommands("business card").some(c=>c.href==="/card/"));assert.ok(searchCommands("project lab").some(c=>c.href==="/lab/"));});
+test("generated QR decodes back to the exact vCard contact payload",async()=>{
+ const QRCode=(await import("qrcode")).default;
+ const {PNG}=await import("pngjs");
+ const {default:jsQR}=await import("jsqr");
+ const png=PNG.sync.read(await QRCode.toBuffer(vCard(),{width:384,margin:4,errorCorrectionLevel:"M"}));
+ const decoded=(jsQR as unknown as (data:Uint8ClampedArray,w:number,h:number)=>{data:string}|null)(new Uint8ClampedArray(png.data),png.width,png.height);
+ assert.equal(decoded?.data,vCard());
+});

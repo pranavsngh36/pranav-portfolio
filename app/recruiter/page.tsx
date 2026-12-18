@@ -1,8 +1,8 @@
-import type {Metadata} from "next";
+import {pageMetadata} from "@/lib/seo";
 import Link from "next/link";
 import {profile} from "@/lib/profile";
 import {projects} from "@/lib/projects";
-export const metadata:Metadata={title:"Recruiter overview",description:"A concise hiring overview of Pranav Singh’s experience, skills and projects."};
+export const metadata=pageMetadata("Recruiter overview","A concise hiring overview of Pranav Singh’s experience, skills and projects.","/recruiter/");
 export default function Recruiter(){return <main id="main" className="shell case-study recruiter-page">
  <nav className="case-breadcrumb" aria-label="Breadcrumb"><Link href="/">Portfolio</Link> / Recruiter overview</nav>
  <header className="case-header"><p className="eyebrow">RECRUITER OVERVIEW</p><h1>Pranav Singh<span>.</span></h1><p className="case-lede">Software engineer with 5+ years of full-stack experience and an MSc in Data Science and Machine Learning, Distinction, from Cardiff University.</p><p className="case-status">Open to software engineering opportunities · India</p><div className="actions"><a href={profile.resume} className="button primary" download>Download résumé</a><Link href="/book/" className="button secondary">Request an interview</Link><a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="button secondary">LinkedIn</a></div></header>

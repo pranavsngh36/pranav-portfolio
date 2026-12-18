@@ -1,6 +1,7 @@
 import type {Metadata} from "next";
 import Link from "next/link";
 import {notFound} from "next/navigation";
+import {pageMetadata} from "@/lib/seo";
 import {getProject,projects} from "@/lib/projects";
 import {RepositorySignal} from "@/components/RepositorySignal";
 import {ProjectArt} from "@/components/ProjectArt";
@@ -9,7 +10,7 @@ export const dynamicParams=false;
 export function generateStaticParams(){return projects.map(p=>({slug:p.slug}));}
 export async function generateMetadata({params}:Props):Promise<Metadata>{
   const p=getProject((await params).slug);
-  return p?{title:p.title,description:p.summary,openGraph:{title:p.title,description:p.summary,type:"article"}}:{title:"Project not found"};
+  return p?pageMetadata(p.title,p.summary,"/projects/"+p.slug+"/"):{title:"Project not found"};
 }
 export default async function CaseStudy({params}:Props){
   const p=getProject((await params).slug);if(!p)notFound();
@@ -20,7 +21,7 @@ export default async function CaseStudy({params}:Props){
       <p className="eyebrow">{p.label} · {p.date}</p><h1>{p.title}<span>.</span></h1>
       <p className="case-lede">{p.summary}</p><p className="case-status">{p.status}</p>
       <div className="chips">{p.tech.map(t=><span key={t}>{t}</span>)}</div>
-      <div className="actions">{p.repo&&<a className="button primary" href={p.repo} target="_blank" rel="noopener noreferrer">View source</a>}{p.demo&&<a className="button primary" href={p.demo} target="_blank" rel="noopener noreferrer">Open original demo</a>}<Link className="button secondary" href="/#projects">All projects</Link></div>
+      <div className="actions">{p.repo&&<a className="button primary" href={p.repo} target="_blank" rel="noopener noreferrer">View source</a>}{p.demo&&<a className="button primary" href={p.demo} target="_blank" rel="noopener noreferrer">Open original demo</a>}{["documind-ai","devpulse","graph-community-detection"].includes(p.slug)&&<Link className="button primary" href={"/lab/#"+({"documind-ai":"retrieval","devpulse":"planner","graph-community-detection":"network"}[p.slug])}>Try interactive demo</Link>}<Link className="button secondary" href="/#projects">All projects</Link></div>
     {p.repo&&<RepositorySignal url={p.repo}/>}
     </header>
     {p.art&&<div className="case-art"><ProjectArt art={p.art}/></div>}
