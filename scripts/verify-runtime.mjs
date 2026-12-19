@@ -10,6 +10,12 @@ try{
  assert.ok(ready,"Server failed to start: "+output);
  async function html(route){const r=await fetch(base+route);assert.equal(r.status,200,route);return r.text();}
  const home=await html("/");for(const id of ["top","work","projects","education","skills","github","contact","main"])assert.ok(home.includes('id="'+id+'"'),id);
+ const header=home.match(/<header class="header">[\s\S]*?<\/header>/)?.[0];assert.ok(header,"header missing");
+ assert.equal((header.match(/aria-label="Download résumé"/g)||[]).length,1);
+ assert.match(header,/class="button compact resume-dropdown-trigger"[^>]*aria-expanded="false"/);
+ assert.match(header,/class="resume-dropdown-panel"[^>]*hidden=""/);
+ for(const format of ["pdf","docx"]){assert.match(header,new RegExp('href="/assets/Pranav-Singh-Resume\\.'+format+'"[^>]*download=""'));}
+ assert.ok(!header.includes("compact-resume"));
  assert.match(home,/Pranav Singh/);assert.match(home,/noindex, nofollow/);assert.ok(!home.includes("9910587030"));
  const slugs=["documind-ai","graph-community-detection","devpulse","text-categorization","diabetes-prediction","social-media-interface","sticky-notes"];
  for(const s of slugs){assert.ok(home.includes('href="/projects/'+s+'/"'));const page=await html("/projects/"+s+"/");assert.match(page,/The challenge/);assert.match(page,/Evidence &amp; verification/);assert.match(page,/Scope &amp; limitations/);}

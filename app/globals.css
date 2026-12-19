@@ -40,3 +40,16 @@
 @media(max-width:420px){.compact-resume .button{padding:8px 6px;font-size:11px}.compact-resume{gap:3px}.nav-actions{gap:5px}.nav .icon-button{width:36px;height:36px}.nav{gap:7px}.company-icon.company-logo{width:58px;height:44px}}
 @media(min-width:1101px) and (max-width:1230px){.brand-name{display:none}.nav-links{gap:10px}}
 .company-icon.company-logo.seven{background:var(--panel2);color:var(--accent2)}
+
+/* Header-only résumé format disclosure. Other download links remain unchanged. */
+.resume-dropdown{position:relative;flex-shrink:0}
+.resume-dropdown-trigger{white-space:nowrap;cursor:pointer}
+.resume-chevron{font-size:16px;line-height:1;transition:transform .18s}
+.resume-dropdown-trigger[aria-expanded=true] .resume-chevron{transform:rotate(180deg)}
+.resume-dropdown-panel{position:absolute;z-index:2;right:0;top:calc(100% + 9px);min-width:170px;padding:5px;background:var(--panel2);border:1px solid var(--border);border-radius:11px;box-shadow:0 12px 30px #0003}
+.resume-dropdown-panel[hidden]{display:none}
+.resume-dropdown-panel a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px;border-radius:7px;font-size:14px;font-weight:600;white-space:nowrap}
+.resume-dropdown-panel a:hover,.resume-dropdown-panel a:focus-visible{background:var(--panel);color:var(--accent2)}
+.resume-dropdown-panel a:focus-visible{outline:2px solid var(--accent2);outline-offset:-2px}
+.resume-format-hint{font-size:12px;font-weight:400;color:var(--muted)}
+@media(max-width:420px){.nav .resume-dropdown-trigger{padding:8px 10px;font-size:12px}.resume-dropdown-panel{min-width:155px}}
