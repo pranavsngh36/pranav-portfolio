@@ -39,6 +39,14 @@ test("external links use HTTPS, and ambiguous CV URLs are not advertised",()=>{
   assert.equal(profile.resume,"/assets/Pranav-Singh-Resume.pdf");
 });
 test("DocuMind and DevPulse describe project limits",()=>{
-  assert.match(getProject("documind-ai")!.limitations,/No benchmark|no benchmark/);
+  assert.match(getProject("documind-ai")!.limitations,/read-only/);
   assert.match(getProject("devpulse")!.limitations,/does not autonomously write code/);
+});
+
+test("both résumé formats and current DocuMind public demo are available",()=>{
+ assert.equal(profile.resumeDocx,"/assets/Pranav-Singh-Resume.docx");
+ const project=getProject("documind-ai")!;
+ assert.equal(project.demo,"https://pranavsngh36.github.io/documind-ai/");
+ assert.match(project.limitations,/does not accept uploads/);
+ assert.match(project.verification,/20 held-out questions/);
 });
