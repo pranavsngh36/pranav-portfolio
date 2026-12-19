@@ -7,16 +7,16 @@ export type Project = {
 };
 export const projects: readonly Project[] = [
   {
-    slug:"documind-ai", title:"DocuMind AI", category:"ai", label:"AI / ML", date:"In development",
-    summary:"Document intelligence and retrieval-augmented generation, exploring hybrid retrieval, citations and grounded answers.",
+    slug:"documind-ai", title:"DocuMind AI", category:"ai", label:"AI / ML", date:"Live demo",
+    summary:"Intelligent document research and RAG platform with hybrid retrieval, reciprocal rank fusion, reranking and grounded page-level citations. Explore a live, read-only benchmark demo.",
     tech:["Next.js","FastAPI","PostgreSQL","pgvector","Redis","RAG"], featured:true, art:"doc",
-    status:"Document research workspace · Phase 4 baseline",
+    status:"Live read-only demo · Full application runnable locally",
     challenge:"Make searching long PDF and text documents more reliable by connecting answers to verifiable passages rather than presenting unsupported claims.",
-    approach:["Queue PDF/TXT ingestion, extract pages, chunk text and persist vectors with page and character offsets.","Retrieve chunks only from explicitly selected ready documents, with a conservative extractive baseline and optional OpenAI adapters.","Verify each answer quote against its cited page, show source text and abstain when evidence is weak.","Persist conversations and integrate document management with a citation viewer."],
+    approach:["Queue PDF/TXT ingestion, extract pages, chunk text and persist vectors with page and character offsets.","Retrieve chunks only from explicitly selected ready documents, with a conservative extractive baseline and optional OpenAI adapters.","Verify each answer quote against its cited page, show source text and abstain when evidence is weak.","Persist conversations and integrate document management with a citation viewer.","Combine vector and keyword retrieval, reciprocal rank fusion and configurable reranking; compare baseline and advanced retrieval using a reproducible evaluation harness."],
     architecture:["PDF / TXT upload","FastAPI ingestion queue","Redis + worker","PostgreSQL / pgvector","Retrieval & quote validation","Next.js research workspace"],
-    verification:"The retained Phase 4 repository documents a tested research workspace and provenance checks. It describes deterministic lexical embeddings by default and optional paid semantic/answer adapters tested with mocks.",
-    limitations:"Not an authenticated multi-user service. Citation provenance is not proof of answer accuracy. Hybrid retrieval and reranking are ongoing work; no benchmark quality or live hosted demo is claimed.",
-    repo:"https://github.com/pranavsngh36/documind-ai"
+    verification:"The public benchmark replay presents recorded results for 20 held-out questions, evaluation metrics, source citations and baseline versus advanced retrieval comparisons. The full application is separately runnable locally.",
+    limitations:"The public demo is static and read-only: it replays recorded evaluations and does not accept uploads, invoke live AI models or store visitor documents. Citation provenance alone does not establish answer accuracy. The full application runs locally.",
+    repo:"https://github.com/pranavsngh36/documind-ai",demo:"https://pranavsngh36.github.io/documind-ai/"
   },
   {
     slug:"graph-community-detection",title:"Graph Community Detection",category:"ai",label:"AI / ML",date:"Jan 2025",

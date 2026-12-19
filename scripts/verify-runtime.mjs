@@ -14,6 +14,10 @@ try{
  const slugs=["documind-ai","graph-community-detection","devpulse","text-categorization","diabetes-prediction","social-media-interface","sticky-notes"];
  for(const s of slugs){assert.ok(home.includes('href="/projects/'+s+'/"'));const page=await html("/projects/"+s+"/");assert.match(page,/The challenge/);assert.match(page,/Evidence &amp; verification/);assert.match(page,/Scope &amp; limitations/);}
  assert.match(await html("/recruiter/"),/Experience at a glance/);assert.match(await html("/book/"),/not reserved until Pranav confirms/);
+ const docx=await fetch(base+"/assets/Pranav-Singh-Resume.docx");assert.equal(docx.status,200);assert.equal(Buffer.from(await docx.arrayBuffer()).subarray(0,4).toString("hex"),"504b0304");
+ assert.ok(home.includes('href="/" aria-label="Pranav Singh home"')||home.includes('aria-label="Pranav Singh home" href="/"'));
+ assert.ok(home.includes("https://pranavsngh36.github.io/documind-ai/"));
+ for(const logo of ["cision","tracxn","mymoneymantra"]){const r=await fetch(base+"/assets/companies/"+logo+".png");assert.equal(r.status,200);assert.equal(Buffer.from(await r.arrayBuffer()).subarray(0,8).toString("hex"),"89504e470d0a1a0a");}
  const pdf=await fetch(base+"/assets/Pranav-Singh-Resume.pdf");assert.equal(pdf.status,200);assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0,5).toString(),"%PDF-");
  assert.equal((await fetch(base+"/projects/no-such-project/")).status,404);
  const contact=await fetch(base+"/api/contact/");assert.equal(contact.status,200);assert.deepEqual(await contact.json(),{enabled:false});
