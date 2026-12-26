@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import {useEffect,useState,type FormEvent} from "react";
 import {validateContact,buildEmailDraft,type ContactInput,type ContactKind} from "@/lib/contact";
 import {profile} from "@/lib/profile";
@@ -43,7 +44,7 @@ export function ContactForm({kind="message"}:{kind?:ContactKind}){
   {kind==="interview"&&<label>Preferred time ({zone})<input name="requestedAt" type="datetime-local" required/><span className="field-hint">Your local time. This is a request, not a reserved calendar slot.</span></label>}
   <label>{kind==="interview"?"Role and interview details":"Message"}<textarea name="message" rows={4} required minLength={10} maxLength={2000} placeholder={kind==="interview"?"Role, interview format, and any alternative times":"Tell me what you have in mind"}/></label>
   <div className="honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
-  <p className="field-hint">Your details are used only to respond to this enquiry. {enabled===null?"Checking email availability…":enabled?"Email delivery is enabled.":"A prepared email draft is available without server email configuration."}</p>
+  <p className="field-hint">Your details are forwarded to the configured contact provider to respond to your enquiry. <Link href="/privacy/">Privacy details</Link>. {enabled===null?"Checking email availability…":enabled?"Contact service is configured.":"A prepared email draft is available without server email configuration."}</p>
   <button className="button primary" disabled={busy||enabled===null} type="submit">{busy?"Sending…":enabled===true?(kind==="interview"?"Request interview":"Send message"):"Prepare email draft"}</button>
   {status&&<p role={status.error?"alert":"status"} className={status.error?"form-feedback error":"form-feedback"}>{status.text}</p>}
   {draft&&<a className="button secondary" href={draft}>Open email draft</a>}
