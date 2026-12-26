@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {validateContact,composeContact,buildEmailDraft} from "../lib/contact.ts";
-import {createContactHandler,sendResend} from "../lib/server/contact-handler.ts";
+import {createContactHandler,configured,selectedProvider,sendContact,sendFormspree,sendResend} from "../lib/server/contact-handler.ts";
 import {createLimiter} from "../lib/server/rate-limit.ts";
 import {createGithubService,normalizeGithub} from "../lib/server/github-service.ts";
 import {safeBookingUrl} from "../lib/booking.ts";
@@ -24,3 +24,46 @@ test("GitHub service caches, deduplicates and serves honest stale fallback",asyn
 test("GitHub unavailable does not invent values",async()=>{const service=createGithubService(async()=>Response.json({}, {status:403}));assert.equal((await service()).status,"unavailable");});
 test("booking provider URL restricts to HTTPS, no credentials",()=>{assert.equal(safeBookingUrl("https://calendar.example/book"),"https://calendar.example/book");for(const x of ["javascript:alert(1)","http://example.com","https://a:b@example.com",undefined])assert.equal(safeBookingUrl(x),null);});
 test("palette search works across multiword labels and case studies",()=>{assert.equal(searchCommands("documind ai")[0].href,"/projects/documind-ai/");assert.ok(searchCommands("recruiter").some(x=>x.href==="/recruiter/"));assert.equal(searchCommands("zzzzzz").length,0);});
+
+const formspree={provider:"formspree",formspreeId:"mockform123",origin:conf.origin};
+test("provider selection validates Formspree IDs and preserves Resend configuration",()=>{
+ assert.equal(selectedProvider(conf),"resend");
+ assert.equal(selectedProvider({...conf,formspreeId:formspree.formspreeId}),"formspree");
+ assert.equal(selectedProvider({...conf,...formspree,provider:"resend"}),"resend");
+ assert.equal(selectedProvider({...conf,provider:"formspree"}),null);
+ assert.equal(configured(formspree),true);
+ for(const id of ["","../abc","https://formspree.io/f/abc","abc?query","abc/def","a".repeat(65)])assert.equal(configured({...conf,...formspree,formspreeId:id}),false);
+ assert.equal(configured({...conf,provider:"unknown"}),false);
+});
+test("Formspree forwards only approved fields, uses the fixed HTTPS endpoint and preserves Reply-To",async()=>{
+ const d=validateContact({...example,to:"attacker@example.com",subject:"spoofed",_next:"https://evil.example"});assert.ok(d.ok);
+ let calls=0;
+ await sendContact({...conf,...formspree},d.data,async(url,init)=>{
+  calls++;assert.equal(url,"https://formspree.io/f/mockform123");
+  assert.equal(init?.method,"POST");assert.equal(init?.redirect,"error");assert.ok(init?.signal);
+  assert.equal(new Headers(init?.headers).get("accept"),"application/json");
+  const payload=JSON.parse(String(init?.body));assert.deepEqual(Object.keys(payload).sort(),["email","message","name","subject"]);
+  assert.equal(payload.email,example.email);assert.equal(payload.subject,"Portfolio enquiry");assert.match(payload.message,/Example/);
+  return Response.json({ok:true,next:"https://formspree.io/thanks"});
+ });assert.equal(calls,1);
+});
+test("Formspree interview requests contain preferred UTC time and timezone",async()=>{
+ const v=validateContact({...example,kind:"interview",requestedAt:"2026-12-20T10:00:00.000Z",timezone:"Asia/Kolkata"},Date.parse("2026-12-19T00:00:00Z"));assert.ok(v.ok);
+ await sendFormspree(formspree,v.data,async(_url,init)=>{
+  const p=JSON.parse(String(init?.body));assert.equal(p.subject,"Portfolio interview request");assert.match(p.message,/Asia\/Kolkata/);assert.match(p.message,/2026-12-20T10:00:00.000Z/);assert.match(p.message,/not a confirmed booking/);return Response.json({ok:true});
+ });
+});
+test("Formspree rejects invalid configuration and failures without switching providers",async()=>{
+ const d=validateContact(example);assert.ok(d.ok);
+ await assert.rejects(sendFormspree({...formspree,formspreeId:"../bad"},d.data,async()=>assert.fail("Unexpected request")));
+ for(const makeResponse of [()=>Response.json({ok:false}),()=>Response.json({}),()=>Response.json({ok:true},{status:429}),()=>Response.json({error:"unavailable"},{status:503}),()=>new Response("<html>error</html>"),()=>Response.json({ok:true},{status:302})]){
+  let calls=0;await assert.rejects(sendContact({...conf,...formspree},d.data,async()=>{calls++;return makeResponse();}));assert.equal(calls,1);
+ }
+ await assert.rejects(sendContact(formspree,d.data,async()=>{throw new Error("network timeout")}));
+});
+test("Formspree handler accepts valid submissions and preserves generic error fallback",async()=>{
+ const send=(c:typeof formspree,v:Parameters<typeof sendFormspree>[1])=>sendFormspree(c,v,async()=>Response.json({ok:true}));
+ const h=createContactHandler(()=>formspree,(c,v)=>send({...formspree,...c},v),()=>true);
+ const response=await h(req(example));assert.equal(response.status,200);assert.match((await response.json()).message,/Inbox delivery is not guaranteed/);
+ const failure=await createContactHandler(()=>formspree,(c,v)=>sendFormspree(c,v,async()=>Response.json({errors:[{message:"private provider details"}]},{status:422})),()=>true)(req(example));assert.equal(failure.status,502);assert.doesNotMatch(await failure.text(),/private provider details/);
+});

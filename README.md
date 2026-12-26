@@ -25,14 +25,19 @@ Copy `.env.example` to `.env.local`. Keep the real file out of Git (gitignore al
 ### GitHub
 The server fetches the owner's public profile, recent original repositories and public event feed from GitHub REST. No API key is needed for public requests; an optional server-only, least-privilege token can raise request limits. The service caches a successful response for 15 minutes, deduplicates concurrent requests, backs off on errors and displays a marked stale snapshot or an unavailable state rather than inventing counts. Only public fields are exposed. The feed is limited and is **not** an annual contribution graph or total. Public GitHub requests did not succeed in the delivery environment; adapter and failure paths were tested with synthetic fixtures.
 
-### Email delivery (Resend)
-1. Sign in to Resend and configure a sender identity/domain that you control; use a verified sender and permitted recipient.
-2. Create a sending API key. Set `RESEND_API_KEY`, `CONTACT_FROM` (e.g. `Portfolio <hello@yourdomain.example>`), `CONTACT_TO` (your chosen inbox).
-3. Set `SITE_ORIGIN=http://localhost:3000` locally, and the exact HTTPS origin of your future site in production. Do not add a path.
-4. Restart development and send yourself a clearly labelled test enquiry from your own browser. Verify the received mail and reply-to. The app displays delivery-provider acceptance, not inbox receipt.
-5. Without a configured provider, the form prepares a mailto draft; no delivery is claimed. The visitor must send the draft in their mail client.
+### Email delivery (Formspree or Resend)
 
-The handler validates type, origin, content type, length, honeypot, email, and message; limits requests; uses fixed configured recipient and sender; sends plain text with visitor as reply-to; and sanitizes failures. No visitor data is stored by this app. Process-local rate limits reset on restarts and do not coordinate across deployments: before a public launch add shared gateway/distributed rate limiting, bot protection and a privacy notice describing third-party processing. Set an appropriate upstream body/read timeout. No live email was sent during development.
+**Formspree — recommended for a Vercel subdomain (no custom sender domain required):**
+
+1. Create a form at https://formspree.io/forms and verify the email address that should receive notifications. Enable email notifications for that recipient.
+2. Copy only the form ID from the endpoint `https://formspree.io/f/YOUR_FORM_ID`.
+3. In Vercel, open the portfolio project → Settings → Environment Variables. Set `CONTACT_PROVIDER=formspree`, `FORMSPREE_FORM_ID=YOUR_FORM_ID`, and `SITE_ORIGIN` to the exact public HTTPS portfolio origin (no path). Select Production and redeploy. For local development, put these settings into the ignored `.env.local` file with `SITE_ORIGIN=http://localhost:3000`.
+4. Submit a labelled test enquiry on the deployed portfolio. Verify the Formspree dashboard submission, email notification in your inbox (including spam), and Reply-To address. Repeat with an interview request. A successful API response confirms provider acceptance, not inbox receipt or a confirmed calendar reservation.
+5. Formspree's free plan has a submission allowance; monitor the dashboard and review its current limits at https://formspree.io/plans. Notifications can be affected by quotas, spam filtering, or provider settings. No paid plan is required for basic use.
+
+**Alternative Resend:** set `CONTACT_PROVIDER=resend`, `RESEND_API_KEY`, `CONTACT_FROM` (a verified sender), `CONTACT_TO` (an allowed inbox), and `SITE_ORIGIN`. Existing Resend-only configurations continue to work when no provider is selected and no Formspree ID is set. An explicitly selected but incomplete provider disables delivery rather than silently switching providers. No automatic retry/failover is performed, to avoid duplicate messages.
+
+The same endpoint serves contact and interview requests. Without a configured provider or after a failed submission, the visitor can use the email-draft fallback. The handler validates origin, content type, size, form fields and a honeypot; limits requests; uses only the server-configured destination; preserves Reply-To; and reports sanitized errors. Formspree and Resend may retain submission or delivery records; see the privacy page. The portfolio does not persist visitor submissions. Process-local rate limits reset on restarts and do not coordinate across deployments; for stronger abuse protection add shared gateway/distributed rate limiting and monitor provider spam protection. For Vercel, configure Production separately from Preview and avoid sending real messages from preview builds unless intended. Provider adapters are tested with mocked responses; live inbox delivery must be verified after setup.
 
 ### Interview booking
 Set `BOOKING_URL` to the HTTPS URL of a real scheduling page you own (e.g. Calendly or Google Calendar appointment scheduling). The page then shows a link to its actual availability and booking flow. No availability or confirmed slot is invented. Without this URL, the on-site form collects a preferred future time and the visitor's time zone; it sends an interview **request** through the same configured mail delivery or email draft fallback. It does not reserve a calendar event. Confirm a request yourself.
