@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {validateContact,composeContact,buildEmailDraft} from "../lib/contact.ts";
-import {createContactHandler,configured,selectedProvider,sendContact,sendFormspree,sendResend} from "../lib/server/contact-handler.ts";
+import {createContactHandler,configured,selectedProvider,sendContact,sendFormspree,sendResend,sendMicroservice} from "../lib/server/contact-handler.ts";
 import {createLimiter} from "../lib/server/rate-limit.ts";
 import {createGithubService,normalizeGithub} from "../lib/server/github-service.ts";
 import {safeBookingUrl} from "../lib/booking.ts";
@@ -66,4 +66,24 @@ test("Formspree handler accepts valid submissions and preserves generic error fa
  const h=createContactHandler(()=>formspree,(c,v)=>send({...formspree,...c},v),()=>true);
  const response=await h(req(example));assert.equal(response.status,200);assert.match((await response.json()).message,/Inbox delivery is not guaranteed/);
  const failure=await createContactHandler(()=>formspree,(c,v)=>sendFormspree(c,v,async()=>Response.json({errors:[{message:"private provider details"}]},{status:422})),()=>true)(req(example));assert.equal(failure.status,502);assert.doesNotMatch(await failure.text(),/private provider details/);
+});
+
+const micro={provider:"microservice",serviceUrl:"https://email.example",serviceToken:"a".repeat(64),origin:conf.origin};
+test("notification service configuration rejects unsafe origins and short tokens",()=>{
+ assert.equal(selectedProvider(micro),"microservice");
+ for(const serviceUrl of ["http://email.example","https://user:pass@email.example","https://email.example/other","https://email.example/?x=1","https://email.example/#fragment"])assert.equal(configured({...micro,serviceUrl}),false);
+ assert.equal(configured({...micro,serviceToken:"short"}),false);
+});
+test("notification service authenticates and forwards approved contact fields",async()=>{
+ const d=validateContact({...example,to:"bad@example.com"});assert.ok(d.ok);
+ await sendContact(micro,d.data,async(url,init)=>{
+  assert.equal(url,"https://email.example/api/v1/contact");assert.equal(new Headers(init?.headers).get("authorization"),"Bearer "+micro.serviceToken);assert.equal(init?.redirect,"error");
+  assert.deepEqual(JSON.parse(String(init?.body)),{kind:"message",name:example.name,email:example.email,company:example.company,message:example.message});
+  return Response.json({ok:true,requestId:"mock"});
+ });
+});
+test("notification service preserves interview fields and fails closed",async()=>{
+ const d=validateContact({...example,kind:"interview",requestedAt:"2026-12-20T10:00:00.000Z",timezone:"Asia/Kolkata"},Date.parse("2026-12-19T00:00:00Z"));assert.ok(d.ok);
+ await sendMicroservice(micro,d.data,async(url,init)=>{assert.equal(url,"https://email.example/api/v1/interview");assert.equal(JSON.parse(String(init?.body)).timezone,"Asia/Kolkata");return Response.json({ok:true,requestId:"mock"});});
+ for(const r of [Response.json({ok:false}),Response.json({ok:true}),Response.json({ok:true,requestId:"id"},{status:502})]){let calls=0;await assert.rejects(sendContact({...conf,...micro},d.data,async()=>{calls++;return r;}));assert.equal(calls,1);}
 });

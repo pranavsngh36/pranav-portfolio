@@ -25,7 +25,18 @@ Copy `.env.example` to `.env.local`. Keep the real file out of Git (gitignore al
 ### GitHub
 The server fetches the owner's public profile, recent original repositories and public event feed from GitHub REST. No API key is needed for public requests; an optional server-only, least-privilege token can raise request limits. The service caches a successful response for 15 minutes, deduplicates concurrent requests, backs off on errors and displays a marked stale snapshot or an unavailable state rather than inventing counts. Only public fields are exposed. The feed is limited and is **not** an annual contribution graph or total. Public GitHub requests did not succeed in the delivery environment; adapter and failure paths were tested with synthetic fixtures.
 
-### Email delivery (Formspree or Resend)
+### Email delivery (standalone notification service, Formspree or Resend)
+
+**Standalone Node.js notification microservice:** deploy the separate `email-notification-service` repository to a Node.js host or Vercel, configure its Gmail SMTP sender and fixed destination, then set the portfolio's Production environment variables:
+
+- `CONTACT_PROVIDER=microservice`
+- `EMAIL_SERVICE_URL=https://your-email-service.vercel.app` (HTTPS origin only)
+- `EMAIL_SERVICE_TOKEN` (the same 64-character hexadecimal secret as the service's `SERVICE_API_TOKEN`)
+- `SITE_ORIGIN` (exact public portfolio origin, without path)
+
+Redeploy each project after changing its environment. Check the service's `/api/v1/health` for configuration, the portfolio's `/api/contact/` for provider selection, then submit a labelled test contact and interview request and verify receipt in your inbox. A health response only verifies configured values, not successful SMTP authentication or delivery. Tokens and SMTP credentials must never be committed. Existing providers remain selectable; no automatic failover is performed after an ambiguous send because it can duplicate messages.
+
+
 
 **Formspree — recommended for a Vercel subdomain (no custom sender domain required):**
 
