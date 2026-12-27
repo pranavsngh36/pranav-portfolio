@@ -31,7 +31,7 @@ export function ContactForm({kind="message"}:{kind?:ContactKind}){
   if(enabled!==true){setStatus({error:false,text:"Email delivery is not configured. Open your email draft below to send the request yourself."});return;}
   setBusy(true);setStatus(null);
   try{
-   const response=await fetch("/api/contact/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d),signal:AbortSignal.timeout(12000)});
+   const response=await fetch("/api/contact/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d),signal:AbortSignal.timeout(28000)});
    const result=await response.json();
    if(!response.ok||result.ok!==true){setStatus({error:true,text:typeof result.message==="string"?result.message:"The request could not be sent."});return;}
    setStatus({error:false,text:result.message});form.reset();setDraft(null);

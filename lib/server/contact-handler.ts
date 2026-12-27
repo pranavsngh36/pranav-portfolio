@@ -1,13 +1,17 @@
 import {composeContact,validateContact,type ContactInput} from "../contact.ts";
 import {createLimiter} from "./rate-limit.ts";
-export type MailConfig={apiKey?:string;from?:string;to?:string;origin?:string;provider?:string;formspreeId?:string};
+export type MailConfig={apiKey?:string;from?:string;to?:string;origin?:string;provider?:string;formspreeId?:string;serviceUrl?:string;serviceToken?:string};
 type Send=(config:MailConfig,data:ContactInput)=>Promise<void>;
 const globalGate=createLimiter(30,15*60*1000);
 const emailGate=createLimiter(3,15*60*1000);
 function answer(status:number,message:string){return Response.json({ok:status===200,message},{status,headers:{"Cache-Control":"no-store",...(status===429?{"Retry-After":"900"}:{})}});}
 const validFormId=(id?:string)=>/^[a-zA-Z0-9]{6,64}$/.test(id?.trim()||"");
-export function selectedProvider(c:MailConfig):"resend"|"formspree"|null{
+function serviceOrigin(value?:string){
+ try{const url=new URL(value?.trim()||"");return url.protocol==="https:"&&!url.username&&!url.password&&url.pathname==="/"&&!url.search&&!url.hash?url.origin:null;}catch{return null;}
+}
+export function selectedProvider(c:MailConfig):"resend"|"formspree"|"microservice"|null{
  const provider=c.provider?.trim().toLowerCase();
+ if(provider==="microservice")return serviceOrigin(c.serviceUrl)&&/^[a-f0-9]{64}$/i.test(c.serviceToken?.trim()||"")?"microservice":null;
  if(provider==="formspree"||(!provider&&c.formspreeId?.trim()))return validFormId(c.formspreeId)?"formspree":null;
  if(provider&&provider!=="resend")return null;
  return c.apiKey?.trim()&&c.from?.trim()&&c.to?.trim()?"resend":null;
@@ -33,8 +37,22 @@ export async function sendFormspree(c:MailConfig,data:ContactInput,fetcher:typeo
  const result:unknown=await response.json();
  if(!result||typeof result!=="object"||!("ok" in result)||result.ok!==true)throw new Error("No provider acknowledgement");
 }
+export async function sendMicroservice(c:MailConfig,data:ContactInput,fetcher:typeof fetch=fetch){
+ const origin=serviceOrigin(c.serviceUrl),token=c.serviceToken?.trim();
+ if(!origin||!token||!/^[a-f0-9]{64}$/i.test(token))throw new Error("Invalid notification service configuration");
+ const {kind,name,email,company,message,requestedAt,timezone}=data;
+ const response=await fetcher(origin+"/api/v1/"+(kind==="interview"?"interview":"contact"),{
+  method:"POST",headers:{Authorization:"Bearer "+token,Accept:"application/json","Content-Type":"application/json"},
+  body:JSON.stringify({kind,name,email,company,message,...(kind==="interview"?{requestedAt,timezone}:{})}),
+  signal:AbortSignal.timeout(22000),redirect:"error"
+ });
+ if(!response.ok)throw new Error("Notification service rejected submission");
+ const result:unknown=await response.json();
+ if(!result||typeof result!=="object"||!("ok" in result)||result.ok!==true||!("requestId" in result)||typeof result.requestId!=="string"||!result.requestId)throw new Error("No notification service acknowledgement");
+}
 export async function sendContact(c:MailConfig,data:ContactInput,fetcher:typeof fetch=fetch){
  const provider=selectedProvider(c);
+ if(provider==="microservice")return sendMicroservice(c,data,fetcher);
  if(provider==="formspree")return sendFormspree(c,data,fetcher);
  if(provider==="resend")return sendResend(c,data,fetcher);
  throw new Error("No configured provider");

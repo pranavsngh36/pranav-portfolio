@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {once} from "node:events";
 import net from "node:net";
 const listener=net.createServer();await new Promise(resolve=>listener.listen(0,"127.0.0.1",resolve));const {port}=listener.address();await new Promise(resolve=>listener.close(resolve));const base="http://127.0.0.1:"+port;
-const child=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p",String(port)],{env:{...process.env,SITE_ORIGIN:base,CONTACT_PROVIDER:"",FORMSPREE_FORM_ID:"",RESEND_API_KEY:"",CONTACT_FROM:"",CONTACT_TO:"",BOOKING_URL:"",ANALYTICS_ENABLED:"true",ANALYTICS_ADMIN_TOKEN:"local-smoke-test-only-token-123456789",NEXT_TELEMETRY_DISABLED:"1"},stdio:"pipe"});
+const child=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p",String(port)],{env:{...process.env,SITE_ORIGIN:base,CONTACT_PROVIDER:"",EMAIL_SERVICE_URL:"",EMAIL_SERVICE_TOKEN:"",FORMSPREE_FORM_ID:"",RESEND_API_KEY:"",CONTACT_FROM:"",CONTACT_TO:"",BOOKING_URL:"",ANALYTICS_ENABLED:"true",ANALYTICS_ADMIN_TOKEN:"local-smoke-test-only-token-123456789",NEXT_TELEMETRY_DISABLED:"1"},stdio:"pipe"});
 let output="";child.stdout.on("data",b=>output+=b);child.stderr.on("data",b=>output+=b);
 try{
  let ready=false;for(let i=0;i<60;i++){try{const r=await fetch(base+"/");if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,250));}
