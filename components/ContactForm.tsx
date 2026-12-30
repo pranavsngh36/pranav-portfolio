@@ -7,7 +7,7 @@ import {profile} from "@/lib/profile";
 export function ContactForm({kind="message"}:{kind?:ContactKind}){
  const [enabled,setEnabled]=useState<boolean|null>(null);
  const [busy,setBusy]=useState(false);
- const [status,setStatus]=useState<{error:boolean;text:string}|null>(null);
+ const [status,setStatus]=useState<{error:boolean;text:string;sent?:boolean}|null>(null);
  const [draft,setDraft]=useState<string|null>(null);
  const [zone,setZone]=useState("UTC");
  useEffect(()=>{
@@ -34,7 +34,7 @@ export function ContactForm({kind="message"}:{kind?:ContactKind}){
    const response=await fetch("/api/contact/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d),signal:AbortSignal.timeout(28000)});
    const result=await response.json();
    if(!response.ok||result.ok!==true){setStatus({error:true,text:typeof result.message==="string"?result.message:"The request could not be sent."});return;}
-   setStatus({error:false,text:result.message});form.reset();setDraft(null);
+   setStatus({error:false,text:kind==="message"?"Message sent":result.message,sent:true});form.reset();setDraft(null);
   }catch{setStatus({error:true,text:"The delivery result could not be confirmed. You can use the email draft instead."});}
   finally{setBusy(false);}
  }
@@ -46,7 +46,7 @@ export function ContactForm({kind="message"}:{kind?:ContactKind}){
   <div className="honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
   <p className="field-hint">Your details are forwarded to the configured contact provider to respond to your enquiry. <Link href="/privacy/">Privacy details</Link>. {enabled===null?"Checking email availability…":enabled?"Contact service is configured.":"A prepared email draft is available without server email configuration."}</p>
   <button className="button primary" disabled={busy||enabled===null} type="submit">{busy?"Sending…":enabled===true?(kind==="interview"?"Request interview":"Send message"):"Prepare email draft"}</button>
-  {status&&<p role={status.error?"alert":"status"} className={status.error?"form-feedback error":"form-feedback"}>{status.text}</p>}
+  {status&&<p role={status.error?"alert":"status"} className={status.error?"form-feedback error":status.sent?"form-feedback success":"form-feedback"}>{status.sent&&<span className="form-success-check" aria-hidden="true">✓</span>}{status.text}</p>}
   {draft&&<a className="button secondary" href={draft}>Open email draft</a>}
  </form>
 }

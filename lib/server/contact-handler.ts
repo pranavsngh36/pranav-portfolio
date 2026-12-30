@@ -77,7 +77,7 @@ export function createContactHandler(config:()=>MailConfig,send:Send=sendContact
   const parsed=validateContact(raw);if(!parsed.ok)return answer(400,parsed.message);
   if(!configured(c))return answer(503,"Email delivery is not configured. Please open an email draft instead.");
   if(!gate(parsed.data.email.toLowerCase()))return answer(429,"Too many requests. Please wait before trying again.");
-  try{await send(c,parsed.data);return answer(200,parsed.data.kind==="interview"?"Interview request accepted for processing. Your time is not confirmed yet.":"Message accepted by the contact service. Inbox delivery is not guaranteed.");}
+  try{await send(c,parsed.data);return answer(200,parsed.data.kind==="interview"?"Interview request accepted for processing. Your time is not confirmed yet.":"Message sent");}
   catch{return answer(502,"Email delivery could not be confirmed. Please try again later or use an email draft.");}
  };
 }

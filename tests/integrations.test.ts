@@ -64,7 +64,7 @@ test("Formspree rejects invalid configuration and failures without switching pro
 test("Formspree handler accepts valid submissions and preserves generic error fallback",async()=>{
  const send=(c:typeof formspree,v:Parameters<typeof sendFormspree>[1])=>sendFormspree(c,v,async()=>Response.json({ok:true}));
  const h=createContactHandler(()=>formspree,(c,v)=>send({...formspree,...c},v),()=>true);
- const response=await h(req(example));assert.equal(response.status,200);assert.match((await response.json()).message,/Inbox delivery is not guaranteed/);
+ const response=await h(req(example));assert.equal(response.status,200);assert.equal((await response.json()).message,"Message sent");
  const failure=await createContactHandler(()=>formspree,(c,v)=>sendFormspree(c,v,async()=>Response.json({errors:[{message:"private provider details"}]},{status:422})),()=>true)(req(example));assert.equal(failure.status,502);assert.doesNotMatch(await failure.text(),/private provider details/);
 });
 
