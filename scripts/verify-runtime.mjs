@@ -24,6 +24,14 @@ try{
  assert.ok(home.includes('href="/" aria-label="Pranav Singh home"')||home.includes('aria-label="Pranav Singh home" href="/"'));
  assert.ok(home.includes("https://pranavsngh36.github.io/documind-ai/"));
  for(const logo of ["cision","tracxn","mymoneymantra"]){const r=await fetch(base+"/assets/companies/"+logo+".png");assert.equal(r.status,200);assert.equal(Buffer.from(await r.arrayBuffer()).subarray(0,8).toString("hex"),"89504e470d0a1a0a");}
+ for(const [logo,mime] of [["cardiff-university.svg","image/svg+xml"],["aktu.png","image/png"]]) {
+  const path="/assets/education/"+logo;
+  assert.ok(home.includes('src="'+path+'"'),"Missing education logo: "+logo);
+  const r=await fetch(base+path);assert.equal(r.status,200,path);assert.ok(r.headers.get("content-type")?.includes(mime),path);
+  const bytes=Buffer.from(await r.arrayBuffer());
+  if(mime==="image/png")assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+  else assert.match(bytes.toString(),/<svg\b/);
+ }
  const pdf=await fetch(base+"/assets/Pranav-Singh-Resume.pdf");assert.equal(pdf.status,200);assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0,5).toString(),"%PDF-");
  assert.equal((await fetch(base+"/projects/no-such-project/")).status,404);
  const contact=await fetch(base+"/api/contact/");assert.equal(contact.status,200);assert.deepEqual(await contact.json(),{enabled:false});
