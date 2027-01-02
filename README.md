@@ -2,6 +2,17 @@
 
 Phase 4: Next.js 16.5.3, strict TypeScript, Tailwind CSS 4, Geist, and the approved dark/violet design. Seven case studies, GitHub public activity, recruiter overview, interview requests, contact delivery, keyboard command palette, and responsive layouts, plus the engineering blog, interactive project lab, contact card, GitHub event chart, opt-in analytics and configurable SEO.
 
+## Featured engineering projects
+
+| Project | What it demonstrates | Technologies |
+| --- | --- | --- |
+| [DocuMind AI](https://github.com/pranavsngh36/documind-ai) · [Live demo](https://pranavsngh36.github.io/documind-ai/) | PDF/TXT research, hybrid RAG, reranking, exact page citations and reproducible evaluation. The public demo replays 40 recorded question/configuration results; the full workspace runs locally. | Next.js, FastAPI, PostgreSQL/pgvector, Redis, Docker |
+| [DevPulse](https://github.com/pranavsngh36/devpulse) | Repository-aware task planner with deterministic maintenance findings, scheduled GitHub Actions and actionable issues for human review. | Python, GitHub API, GitHub Actions |
+| Email Notification Service (private repository) | Separate backend integrated with the portfolio for contact and interview-request notifications; authenticated server-to-server requests, validation and SMTP delivery. | Node.js, TypeScript, Express, Nodemailer, Vercel |
+| [Developer Portfolio](https://github.com/pranavsngh36/pranav-portfolio) | Responsive engineering website with seven case studies, PDF/DOCX résumé downloads, recruiter tools, project demos, blog, institution logos, digital business card and opt-in analytics. | Next.js, React, TypeScript, Tailwind CSS, Vercel |
+
+The site also documents academic and personal work in graph community detection, text categorisation, diabetes prediction (academic experiment), a social media interface and sticky notes. See `lib/projects.ts` for case-study content and its verification notes.
+
 ## Run locally (Node 22+)
 
 ```bash
@@ -16,7 +27,7 @@ npm run check    # strict TS, unit tests, production build, production HTTP smok
 npm start        # serve the production Next.js build
 ```
 
-**Architecture change:** Phase 3 uses a Next.js Node runtime for its API routes. The old static export and `out/` hosting instructions no longer apply. Do not use GitHub Pages for this build. For a future approved deployment select a Next.js-compatible server host (e.g. Vercel or a Node host); configure build `npm run build`, startup `npm start` if needed, and Node 22+. Deployment is not part of this delivery.
+**Architecture change:** Phase 3 uses a Next.js Node runtime for its API routes. The old static export and `out/` hosting instructions no longer apply. Do not use GitHub Pages for this build. The portfolio is deployed on Vercel. For a separate deployment, use a Next.js-compatible server host, build with `npm run build`, start with `npm start` if needed, and use Node 22+.
 
 ## Optional integrations
 
@@ -77,7 +88,7 @@ git commit -m "feat: add portfolio blog, demos, activity and contact card"
 # git push -u origin phase-4-portfolio
 ```
 
-If you have existing uncommitted changes, commit or stash them first; inspect changes carefully before copying. Adjust folder paths to your machine. The copy preserves existing Git history and local secrets; never use rsync --delete. Create a pull request into main and check GitHub Actions > Portfolio CI. Merge only after review. No automatic hosting is configured.
+If you have existing uncommitted changes, commit or stash them first; inspect changes carefully before copying. Adjust folder paths to your machine. The copy preserves existing Git history and local secrets; never use rsync --delete. Create a pull request into main and check GitHub Actions > Portfolio CI. Merge only after review. The existing repository is connected to Vercel; merges to `main` can trigger a deployment.
 
 If you do not have a Git repository yet, create an empty private repo at https://github.com/new, then git init, git branch -M main, git add ., commit, add the remote from GitHub, and git push -u origin main.
 
@@ -87,7 +98,6 @@ If you do not have a Git repository yet, create an empty private repo at https:/
 - Confirm the provisional Cision end month, claim figures, repo/demo URLs and degree wording before publishing. The PDF has the phone number removed; professional email remains.
 - The draft metadata still has noindex/nofollow. Set PORTFOLIO_URL and ENABLE_INDEXING only after approving public launch. Draft blog articles remain noindex; review and revise their draft status before publication.
 - Existing profile and contact links are preserved. Review privacy before sharing the repository publicly.
-- No source pushes or website publication were performed.
 
 ## Phase 4 features and configuration
 
@@ -100,4 +110,4 @@ If you do not have a Git repository yet, create an empty private repo at https:/
 - **Motion and performance:** CSS-only short entrance and hover transitions honor reduced motion. Interactive demos are route-scoped, QR is generated server-side, and the social image is optimized. No numeric Lighthouse or Core Web Vitals claim is made without a measured audit.
 - **Accessibility:** preserve the skip link and keyboard command palette, add focus outlines, labelled controls, live feedback and text equivalents for the activity chart and graph. Review with real assistive technology before launch.
 
-Before uploading: check .env.local is ignored, run npm run check, verify the QR with a phone, review the drafts, and confirm the intended domain. No repository push or publishing was performed by the assistant.
+Before uploading: check .env.local is ignored, run npm run check, verify the QR with a phone, review the drafts, and confirm the intended domain. Use a reviewed pull request for future code changes.
